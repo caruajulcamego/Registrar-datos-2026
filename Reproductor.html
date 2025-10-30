@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>🎧 Reproductor Profesional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* 🎨 ESTILOS GENERALES */
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: linear-gradient(180deg,#121212 0%,#20295a 100%);
+      color: #fff;
+    }
+
+    /* 🔹 CONTENEDOR PRINCIPAL */
+    .app {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 15px;
+    }
+
+    /* 🔹 CABECERA */
+    .header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 22px;
+      margin-right: auto;
+      color: #00ffb3;
+    }
+
+    /* 🔹 BOTONES */
+    .btn {
+      background: linear-gradient(90deg,#00c853,#00bfa5);
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      transition: 0.3s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    /* 🔹 BOTÓN VOLVER */
+    .btn-menu {
+      background: linear-gradient(90deg,#ff4081,#f50057);
+    }
+
+    /* 🔹 INPUT ARCHIVOS */
+    input[type="file"] { display: none; }
+
+    /* 🔹 LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+
+    @media(max-width:860px){ .layout { grid-template-columns: 1fr; } }
+
+    /* 🔹 LISTA DE REPRODUCCIÓN */
+    .playlist {
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 12px;
+      max-height: 72vh;
+      overflow-y: auto;
+    }
+
+    /* 🔹 BARRA DE BÚSQUEDA */
+    .search {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      background: rgba(255,255,255,0.9);
+      color: #222;
+    }
+
+    /* 🔹 ITEM DE CANCIÓN */
+    .item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background .12s, transform .12s;
+    }
+
+    .item:hover { transform: translateX(3px); background: rgba(255,255,255,0.05); }
+    .item.active { background: linear-gradient(90deg,#ffffff15,#ffffff05); }
+
+    /* 🔹 MINIATURA */
+    .thumb {
+      width: 84px;
+      height: 56px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* 🔹 META INFO */
+    .meta { flex: 1; font-size: 14px; color: #fff; }
+    .meta .title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .meta .sub { font-size: 12px; opacity: 0.85; }
+
+    .duration {
+      font-size: 12px;
+      background: rgba(0,0,0,0.45);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* 🔹 PANEL DE REPRODUCCIÓN */
+    .panel {
+      background: rgba(255,255,255,0.04);
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview {
+      background: #000;
+      height: 320px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media(max-width:720px){ .preview{ height: 220px; } }
+
+    .preview video,.preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .track-info { font-weight: 700; font-size: 20px; }
+
+    /* 🔹 CONTROLES PRINCIPALES */
+    .controls-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .controls-main button {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: white;
+      color: #0a0a0a;
+      font-weight: 700;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .controls-main button.play {
+      width: 72px;
+      height: 72px;
+      font-size: 20px;
+    }
+
+    /* 🔹 BARRA DE PROGRESO */
+    .progressbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time {
+      font-size: 13px;
+      width: 56px;
+      text-align: center;
+    }
+
+    .seek {
+      flex: 1;
+      height: 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .seek>.fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg,#ffd54f,#ff7043);
+      width: 0%;
+      border-radius: 8px;
+    }
+
+    /* 🔹 EXTRAS */
+    .extras {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .extras input[type=range]{ width: 140px; }
+
+    /* 🔹 REPRODUCTOR MÓVIL */
+    .bottom-player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg,#2c2c2c,#141414);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.6);
+      z-index: 999;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    @media(min-width:861px){ .bottom-player{ display:none; } }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">🎶 Reproductor Profesional Coquito</div>
+      <label class="btn" for="filePicker">📁 Añadir archivos</label>
+      <input id="filePicker" type="file" accept="audio/*,video/*" multiple>
+      <button class="btn" id="btnClear">🧹 Limpiar</button>
+      <button class="btn btn-menu" onclick="window.location.href='index01.html'">🔙 Volver al menú</button>
+    </div>
+
+    <div class="layout">
+      <div class="playlist" id="playlist">
+        <div class="search">
+          <input id="searchBox" placeholder="Buscar canción / video...">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="preview" id="preview"><div style="opacity:.8;">Selecciona un archivo</div></div>
+        <div class="track-info" id="trackTitle">-</div>
+
+        <div class="controls-main">
+          <button id="btnPrev">⏮</button>
+          <button id="btnPlay" class="play">▶</button>
+          <button id="btnNext">⏭</button>
+        </div>
+
+        <div class="progressbar">
+          <div class="time" id="timeCurrent">00:00</div>
+          <div class="seek" id="seekBar"><div class="fill" id="seekFill"></div></div>
+          <div class="time" id="timeDuration">00:00</div>
+        </div>
+
+        <div class="extras">
+          <button id="btnShuffle">🔀</button>
+          <button id="btnRepeat">🔁</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="font-size:13px;">Vol</span>
+            <input id="volRange" type="range" min="0" max="1" step="0.01" value="1">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎧 Reproductor móvil -->
+  <div class="bottom-player" id="bottomPlayer" style="display:none;">
+    <div class="mini-thumb" id="miniThumb"></div>
+    <div class="mini-info" id="miniTitle">-</div>
+    <button id="miniPrev">⏮</button>
+    <button id="miniPlay">▶</button>
+    <button id="miniNext">⏭</button>
+  </div>
+
+  <script>
+    /* 🎶 VARIABLES GLOBALES */
+    const filePicker=document.getElementById('filePicker');
+    const playlistEl=document.getElementById('playlist');
+    const preview=document.getElementById('preview');
+    const trackTitle=document.getElementById('trackTitle');
+    const btnPlay=document.getElementById('btnPlay');
+    const btnPrev=document.getElementById('btnPrev');
+    const btnNext=document.getElementById('btnNext');
+    const timeCurrent=document.getElementById('timeCurrent');
+    const timeDuration=document.getElementById('timeDuration');
+    const seekBar=document.getElementById('seekBar');
+    const seekFill=document.getElementById('seekFill');
+    const volRange=document.getElementById('volRange');
+    const searchBox=document.getElementById('searchBox');
+    const btnClear=document.getElementById('btnClear');
+    const btnShuffle=document.getElementById('btnShuffle');
+    const btnRepeat=document.getElementById('btnRepeat');
+    const bottomPlayer=document.getElementById('bottomPlayer');
+    const miniThumb=document.getElementById('miniThumb');
+    const miniTitle=document.getElementById('miniTitle');
+    const miniPlay=document.getElementById('miniPlay');
+    const miniPrev=document.getElementById('miniPrev');
+    const miniNext=document.getElementById('miniNext');
+
+    let tracks=[],currentIndex=-1,audioVideo=null,isPlaying=false,isShuffle=false,isRepeat=false;
+
+    /* 🔹 FORMATEAR TIEMPO */
+    function fmtTime(sec){sec=Number(sec)||0;
+      const m=Math.floor(sec/60).toString().padStart(2,'0');
+      const s=Math.floor(sec%60).toString().padStart(2,'0');
+      return`${m}:${s}`;}
+
+    /* 🔹 CARGAR PLAYLIST GUARDADA */
+    window.onload=()=>{
+      const saved=localStorage.getItem("playlistData");
+      if(saved){
+        tracks=JSON.parse(saved);
+        renderPlaylist();
+        const idx=localStorage.getItem("currentIndex");
+        if(idx){selectTrack(parseInt(idx));}
+      }
+    };
+
+    /* 🔹 GUARDAR PLAYLIST EN LOCALSTORAGE */
+    function savePlaylist(){
+      localStorage.setItem("playlistData",JSON.stringify(tracks));
+      localStorage.setItem("currentIndex",currentIndex);
+    }
+
+    /* 🔹 AGREGAR ARCHIVOS */
+    filePicker.addEventListener('change',async e=>{
+      const files=[...e.target.files];
+      if(!files.length)return;
+      for(const f of files){
+        const url=URL.createObjectURL(f);
+        const type=f.type.startsWith('video')?'video':'audio';
+        const t={name:f.name,type,url};
+        tracks.push(t);
+      }
+      renderPlaylist();
+      savePlaylist();
+    });
+
+    /* 🔹 DIBUJAR LISTA */
+    function renderPlaylist(){
+      playlistEl.innerHTML='<div class="search"><input id="searchBox" placeholder="Buscar..."></div>';
+      tracks.forEach((t,i)=>{
+        const item=document.createElement("div");
+        item.className="item";
+        item.dataset.index=i;
+        item.innerHTML=`<div class="thumb">${t.type==="video"?"🎬":"🎵"}</div>
+                        <div class="meta"><div class="title">${t.name}</div></div>`;
+        item.onclick=()=>{selectTrack(i);playCurrent();};
+        playlistEl.appendChild(item);
+      });
+      if(window.innerWidth<=860)bottomPlayer.style.display='flex';
+    }
+
+    /* 🔹 SELECCIONAR CANCIÓN */
+    function selectTrack(i){
+      if(i<0||i>=tracks.length)return;
+      currentIndex=i;
+      document.querySelectorAll('.item').forEach(it=>it.classList.remove('active'));
+      const act=playlistEl.querySelector(`.item[data-index="${i}"]`);
+      if(act)act.classList.add('active');
+      const t=tracks[i];
+      preview.innerHTML=t.type==='video'?`<video src="${t.url}" controls></video>`:'<div style="font-size:64px;">🎵</div>';
+      trackTitle.textContent=t.name; miniTitle.textContent=t.name;
+      loadMedia(t);
+      savePlaylist();
+    }
+
+    /* 🔹 CARGAR MEDIA */
+    function loadMedia(t){
+      if(audioVideo){try{audioVideo.pause();}catch{}audioVideo.remove();}
+      audioVideo=document.createElement(t.type==='video'?'video':'audio');
+      audioVideo.src=t.url; audioVideo.volume=volRange.value;
+      audioVideo.onloadedmetadata=()=>timeDuration.textContent=fmtTime(audioVideo.duration);
+      audioVideo.ontimeupdate=()=>{
+        timeCurrent.textContent=fmtTime(audioVideo.currentTime);
+        seekFill.style.width=(audioVideo.currentTime/audioVideo.duration*100)+'%';
+      };
+      preview.innerHTML=''; preview.appendChild(audioVideo);
+    }
+
+    /* 🔹 REPRODUCIR / PAUSAR */
+    function playCurrent(){
+      if(!audioVideo)return;
+      audioVideo.play();
+      isPlaying=true; btnPlay.textContent='⏸'; miniPlay.textContent='⏸';
+    }
+    function pauseCurrent(){
+      if(!audioVideo)return;
+      audioVideo.pause();
+      isPlaying=false; btnPlay.textContent='▶'; miniPlay.textContent='▶';
+    }
+    btnPlay.onclick=miniPlay.onclick=()=>isPlaying?pauseCurrent():playCurrent();
+
+    /* 🔹 SIGUIENTE Y ANTERIOR */
+    function nextTrack(){if(currentIndex<tracks.length-1){selectTrack(currentIndex+1);playCurrent();}}
+    function prevTrack(){if(currentIndex>0){selectTrack(currentIndex-1);playCurrent();}}
+    btnNext.onclick=miniNext.onclick=nextTrack;
+    btnPrev.onclick=miniPrev.onclick=prevTrack;
+
+    /* 🔹 CONTROL VOLUMEN */
+    volRange.oninput=e=>{if(audioVideo)audioVideo.volume=e.target.value;};
+
+    /* 🔹 BARRA PROGRESO */
+    seekBar.onclick=e=>{
+      if(!audioVideo||!audioVideo.duration)return;
+      const x=e.offsetX/seekBar.offsetWidth;
+      audioVideo.currentTime=x*audioVideo.duration;
+    };
+
+    /* 🔹 LIMPIAR */
+    btnClear.onclick=()=>{
+      localStorage.clear();
+      location.reload();
+    };
+  </script>
+  
+</body>
+</html>
